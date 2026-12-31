@@ -1,0 +1,119 @@
+{
+  "id": "glycolysis",
+  "version": "1.0.0",
+  "title": "Glycolyse",
+  "titleAr": "تحلل السكر",
+  "titleEn": "Glycolysis",
+  "compartment": "Cytoplasme (cytosol)",
+  "summary": "Voie d'Embden-Meyerhof : conversion du glucose en deux pyruvates, avec production nette de 2 ATP et de 2 NADH. Phase de préparation (consomme 2 ATP) puis phase de rendement (produit 4 ATP).",
+  "nodes": [
+    { "id": "glucose", "label": "Glucose", "kind": "metabolite", "detail": "Hexose à 6 carbones, substrat initial." },
+    { "id": "g6p", "label": "Glucose-6-P", "kind": "metabolite" },
+    { "id": "f6p", "label": "Fructose-6-P", "kind": "metabolite" },
+    { "id": "f16bp", "label": "Fructose-1,6-bis-P", "kind": "metabolite", "detail": "Intermédiaire clé, activateur de la pyruvate kinase." },
+    { "id": "gap", "label": "Glycéraldéhyde-3-P", "kind": "metabolite" },
+    { "id": "bpg13", "label": "1,3-Bisphosphoglycérate", "kind": "metabolite" },
+    { "id": "pg3", "label": "3-Phosphoglycérate", "kind": "metabolite" },
+    { "id": "pg2", "label": "2-Phosphoglycérate", "kind": "metabolite" },
+    { "id": "pep", "label": "Phosphoénolpyruvate", "kind": "metabolite" },
+    { "id": "pyruvate", "label": "Pyruvate", "kind": "product", "detail": "Produit final ; destiné à la mitochondrie en aérobie ou au lactate en anaérobie." },
+    { "id": "lactate", "label": "Lactate", "kind": "product", "detail": "Voie anaérobie (globule rouge, muscle en effort intense)." }
+  ],
+  "steps": [
+    {
+      "id": "hk",
+      "from": "glucose",
+      "to": "g6p",
+      "enzyme": "Hexokinase / Glucokinase",
+      "cofactors": ["ATP → ADP"],
+      "detail": "Phosphorylation irréversible qui piège le glucose dans la cellule. L'hexokinase est inhibée par le G6P ; la glucokinase hépatique est activée par le glucose.",
+      "regulators": [{ "target": "hk", "kind": "inhibitor", "label": "G6P (hexokinase)" }]
+    },
+    {
+      "id": "pgi",
+      "from": "g6p",
+      "to": "f6p",
+      "enzyme": "Phosphohexose isomérase",
+      "cofactors": [],
+      "reversible": true
+    },
+    {
+      "id": "pfk1",
+      "from": "f6p",
+      "to": "f16bp",
+      "enzyme": "Phosphofructokinase-1",
+      "cofactors": ["ATP → ADP"],
+      "detail": "Étape limitante et irréversible de la glycolyse.",
+      "regulators": [
+        { "target": "pfk1", "kind": "activator", "label": "AMP, fructose-2,6-bisphosphate" },
+        { "target": "pfk1", "kind": "inhibitor", "label": "ATP, citrate" }
+      ]
+    },
+    {
+      "id": "aldolase",
+      "from": "f16bp",
+      "to": "gap",
+      "enzyme": "Aldolase",
+      "cofactors": ["+ DHAP"],
+      "reversible": true,
+      "detail": "Clivage en glycéraldéhyde-3-P et dihydroxyacétone-P (DHAP), interconvertis par la triose phosphate isomérase. Bilan : 2 trioses par glucose."
+    },
+    {
+      "id": "gapdh",
+      "from": "gap",
+      "to": "bpg13",
+      "enzyme": "Glycéraldéhyde-3-P déshydrogénase",
+      "cofactors": ["NAD+ + Pi → NADH + H+"],
+      "reversible": true,
+      "detail": "Première étape de rendement énergétique (×2 par glucose)."
+    },
+    {
+      "id": "pgk",
+      "from": "bpg13",
+      "to": "pg3",
+      "enzyme": "Phosphoglycérate kinase",
+      "cofactors": ["ADP → ATP"],
+      "reversible": true,
+      "detail": "Première phosphorylation au niveau du substrat (2 ATP par glucose)."
+    },
+    {
+      "id": "pgm",
+      "from": "pg3",
+      "to": "pg2",
+      "enzyme": "Phosphoglycérate mutase",
+      "cofactors": [],
+      "reversible": true
+    },
+    {
+      "id": "enolase",
+      "from": "pg2",
+      "to": "pep",
+      "enzyme": "Énolase",
+      "cofactors": ["H2O"],
+      "reversible": true,
+      "detail": "Déshydratation formant la liaison énol-phosphate à haut potentiel de transfert."
+    },
+    {
+      "id": "pk",
+      "from": "pep",
+      "to": "pyruvate",
+      "enzyme": "Pyruvate kinase",
+      "cofactors": ["ADP → ATP"],
+      "detail": "Deuxième phosphorylation au niveau du substrat (2 ATP par glucose).",
+      "regulators": [
+        { "target": "pk", "kind": "activator", "label": "Fructose-1,6-bisphosphate" },
+        { "target": "pk", "kind": "inhibitor", "label": "ATP, alanine" }
+      ]
+    },
+    {
+      "id": "ldh",
+      "from": "pyruvate",
+      "to": "lactate",
+      "enzyme": "Lactate déshydrogénase (LDH)",
+      "cofactors": ["NADH → NAD+"],
+      "reversible": true,
+      "detail": "Réduction anaérobie qui régénère le NAD+ cytosolique (globule rouge, muscle en hypoxie)."
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,101 @@
+{
+  "id": "respiratory_chain",
+  "version": "1.0.0",
+  "title": "Chaîne respiratoire",
+  "titleAr": "سلسلة نقل الإلكترونات",
+  "titleEn": "Respiratory chain",
+  "compartment": "Membrane mitochondriale interne",
+  "summary": "Transport d'électrons du NADH et du FADH2 vers l'O2 par les complexes I–IV, couplé à la création d'un gradient de protons. L'ATP synthase utilise la force proton-motrice pour phosphoryler l'ADP en ATP (chimiosmose).",
+  "nodes": [
+    { "id": "nadh", "label": "NADH", "kind": "metabolite", "detail": "Donneur d'électrons au complexe I." },
+    { "id": "fadh2", "label": "FADH2", "kind": "metabolite", "detail": "Donneur d'électrons au complexe II (succinate déshydrogénase)." },
+    { "id": "complex1", "label": "Complexe I", "kind": "complex", "detail": "NADH:ubiquinone oxydoréductase — pompe 4 H+." },
+    { "id": "complex2", "label": "Complexe II", "kind": "complex", "detail": "Succinate déshydrogénase — ne pompe pas de protons." },
+    { "id": "q", "label": "Coenzyme Q (Q/QH2)", "kind": "cofactor", "detail": "Transporteur lipophile mobile dans la membrane." },
+    { "id": "complex3", "label": "Complexe III", "kind": "complex", "detail": "Complexe bc1 — cycle Q, pompe 4 H+ par paire d'électrons." },
+    { "id": "cytc", "label": "Cytochrome c", "kind": "cofactor", "detail": "Transporteur hydrosoluble de l'espace intermembranaire." },
+    { "id": "complex4", "label": "Complexe IV", "kind": "complex", "detail": "Cytochrome c oxydase — réduit O2 en H2O, pompe 2 H+ par paire d'électrons." },
+    { "id": "o2", "label": "O2", "kind": "metabolite", "detail": "Accepteur final des électrons." },
+    { "id": "h2o", "label": "H2O", "kind": "product" },
+    { "id": "gradient", "label": "Gradient H+", "kind": "cofactor", "detail": "Force proton-motrice : ΔpH + potentiel de membrane (Δψ)." },
+    { "id": "atpsynthase", "label": "ATP synthase (complexe V)", "kind": "complex", "detail": "Retour des protons vers la matrice couplé à la synthèse d'ATP." },
+    { "id": "adp", "label": "ADP + Pi", "kind": "metabolite" },
+    { "id": "atp", "label": "ATP", "kind": "product" }
+  ],
+  "steps": [
+    {
+      "id": "c1-ox",
+      "from": "nadh",
+      "to": "complex1",
+      "enzyme": "Complexe I",
+      "cofactors": ["NADH → NAD+ + H+", "4 H+ pompés"],
+      "detail": "Oxydation du NADH, transfert de 2 e− au coenzyme Q.",
+      "regulators": [{ "target": "c1-ox", "kind": "inhibitor", "label": "Roténone, amobarbital" }]
+    },
+    {
+      "id": "c1-q",
+      "from": "complex1",
+      "to": "q",
+      "enzyme": "Complexe I",
+      "cofactors": ["Q + 2 H+ → QH2"],
+      "reversible": true
+    },
+    {
+      "id": "c2-q",
+      "from": "fadh2",
+      "to": "q",
+      "enzyme": "Complexe II",
+      "cofactors": ["FADH2 → FAD", "Q → QH2"],
+      "detail": "Le complexe II ne traverse pas la membrane : aucun proton pompé.",
+      "regulators": [{ "target": "c2-q", "kind": "inhibitor", "label": "Malonate" }]
+    },
+    {
+      "id": "c3-q",
+      "from": "q",
+      "to": "complex3",
+      "enzyme": "Complexe III",
+      "cofactors": ["QH2 → Q (cycle Q)", "4 H+ pompés / 2 e−"],
+      "regulators": [{ "target": "c3-q", "kind": "inhibitor", "label": "Antimycine A" }]
+    },
+    {
+      "id": "c3-cytc",
+      "from": "complex3",
+      "to": "cytc",
+      "enzyme": "Complexe III",
+      "cofactors": ["Cyt c (Fe3+) → Cyt c (Fe2+)"],
+      "reversible": true
+    },
+    {
+      "id": "c4-cytc",
+      "from": "cytc",
+      "to": "complex4",
+      "enzyme": "Complexe IV",
+      "cofactors": ["4 Cyt c réduits → 4 Cyt c oxydés", "2 H+ pompés / 2 e−"],
+      "regulators": [{ "target": "c4-cytc", "kind": "inhibitor", "label": "Cyanure (CN−), CO, azoture" }]
+    },
+    {
+      "id": "c4-o2",
+      "from": "complex4",
+      "to": "o2",
+      "enzyme": "Complexe IV",
+      "cofactors": ["O2 + 4 H+ → 2 H2O"],
+      "detail": "Réduction finale de l'oxygène en eau ; sans O2, la chaîne s'arrête."
+    },
+    {
+      "id": "atp-synthase",
+      "from": "adp",
+      "to": "atp",
+      "enzyme": "ATP synthase (complexe V)",
+      "cofactors": ["ADP + Pi → ATP", "≈ 3 H+ par ATP"],
+      "detail": "Retour des protons selon leur gradient (chimiosmose) ; inhibée par l'oligomycine.",
+      "regulators": [{ "target": "atp-synthase", "kind": "inhibitor", "label": "Oligomycine" }]
+    }
+  ],
+  "links": [
+    { "id": "l-c1-grad", "from": "complex1", "to": "gradient", "label": "4 H+", "kind": "transport" },
+    { "id": "l-c3-grad", "from": "complex3", "to": "gradient", "label": "4 H+", "kind": "transport" },
+    { "id": "l-c4-grad", "from": "complex4", "to": "gradient", "label": "2 H+", "kind": "transport" },
+    { "id": "l-grad-atp", "from": "gradient", "to": "atpsynthase", "label": "Force proton-motrice", "kind": "activation" },
+    { "id": "l-c4-h2o", "from": "o2", "to": "h2o", "label": "Réduction en eau", "kind": "connection" }
+  ]
+}

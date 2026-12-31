@@ -1,0 +1,113 @@
+{
+  "id": "krebs",
+  "version": "1.0.0",
+  "title": "Cycle de Krebs",
+  "titleAr": "دورة كريبس",
+  "titleEn": "Krebs cycle",
+  "compartment": "Matrice mitochondriale",
+  "summary": "Cycle de l'acide citrique : oxydation de l'acétyl-CoA en 2 CO2, avec réduction de 3 NAD+, 1 FAD et phosphorylation au niveau du substrat (1 GTP/ATP) par tour. Les coenzymes réduits alimentent la chaîne respiratoire.",
+  "nodes": [
+    { "id": "pyruvate", "label": "Pyruvate", "kind": "metabolite", "detail": "Issu de la glycolyse ou de la transamination de l'alanine." },
+    { "id": "acetylcoa", "label": "Acétyl-CoA", "kind": "metabolite", "detail": "Carrefour du métabolisme : glucides, lipides et acides aminés cétogènes." },
+    { "id": "oaa", "label": "Oxaloacétate", "kind": "metabolite" },
+    { "id": "citrate", "label": "Citrate", "kind": "metabolite" },
+    { "id": "isocitrate", "label": "Isocitrate", "kind": "metabolite" },
+    { "id": "alphakg", "label": "α-Cétoglutarate", "kind": "metabolite" },
+    { "id": "succinylcoa", "label": "Succinyl-CoA", "kind": "metabolite" },
+    { "id": "succinate", "label": "Succinate", "kind": "metabolite" },
+    { "id": "fumarate", "label": "Fumarate", "kind": "metabolite" },
+    { "id": "malate", "label": "Malate", "kind": "metabolite" }
+  ],
+  "steps": [
+    {
+      "id": "pdh",
+      "from": "pyruvate",
+      "to": "acetylcoa",
+      "enzyme": "Pyruvate déshydrogénase (PDH)",
+      "cofactors": ["NAD+ + CoA-SH → NADH + CO2"],
+      "detail": "Complexe multienzymatique irréversible : pont entre glycolyse et cycle de Krebs.",
+      "regulators": [
+        { "target": "pdh", "kind": "activator", "label": "ADP, pyruvate, Ca2+" },
+        { "target": "pdh", "kind": "inhibitor", "label": "ATP, NADH, acétyl-CoA" }
+      ]
+    },
+    {
+      "id": "cs",
+      "from": "acetylcoa",
+      "to": "citrate",
+      "enzyme": "Citrate synthase",
+      "cofactors": ["H2O → CoA-SH"],
+      "detail": "Condensation de l'acétyl-CoA (2C) avec l'oxaloacétate (4C) en citrate (6C).",
+      "regulators": [
+        { "target": "cs", "kind": "activator", "label": "ADP" },
+        { "target": "cs", "kind": "inhibitor", "label": "ATP, NADH, succinyl-CoA" }
+      ]
+    },
+    {
+      "id": "aconitase",
+      "from": "citrate",
+      "to": "isocitrate",
+      "enzyme": "Aconitase",
+      "cofactors": [],
+      "reversible": true
+    },
+    {
+      "id": "idh",
+      "from": "isocitrate",
+      "to": "alphakg",
+      "enzyme": "Isocitrate déshydrogénase (IDH)",
+      "cofactors": ["NAD+ → NADH + CO2"],
+      "detail": "Première décarboxylation du cycle ; enzyme limitante.",
+      "regulators": [
+        { "target": "idh", "kind": "activator", "label": "ADP, Ca2+" },
+        { "target": "idh", "kind": "inhibitor", "label": "ATP, NADH" }
+      ]
+    },
+    {
+      "id": "ogdh",
+      "from": "alphakg",
+      "to": "succinylcoa",
+      "enzyme": "α-Cétoglutarate déshydrogénase",
+      "cofactors": ["NAD+ + CoA-SH → NADH + CO2"],
+      "detail": "Deuxième décarboxylation ; complexe apparenté à la PDH.",
+      "regulators": [{ "target": "ogdh", "kind": "inhibitor", "label": "Succinyl-CoA, NADH" }]
+    },
+    {
+      "id": "sucoa",
+      "from": "succinylcoa",
+      "to": "succinate",
+      "enzyme": "Succinyl-CoA synthétase",
+      "cofactors": ["GDP + Pi → GTP"],
+      "reversible": true,
+      "detail": "Seule phosphorylation au niveau du substrat du cycle (GTP converti en ATP)."
+    },
+    {
+      "id": "sdh",
+      "from": "succinate",
+      "to": "fumarate",
+      "enzyme": "Succinate déshydrogénase (complexe II)",
+      "cofactors": ["FAD → FADH2"],
+      "detail": "Enzyme membranaire annexée à la chaîne respiratoire.",
+      "regulators": [{ "target": "sdh", "kind": "inhibitor", "label": "Malonate" }]
+    },
+    {
+      "id": "fumarase",
+      "from": "fumarate",
+      "to": "malate",
+      "enzyme": "Fumarase",
+      "cofactors": ["H2O"],
+      "reversible": true
+    },
+    {
+      "id": "mdh",
+      "from": "malate",
+      "to": "oaa",
+      "enzyme": "Malate déshydrogénase",
+      "cofactors": ["NAD+ → NADH"],
+      "reversible": true
+    }
+  ],
+  "links": [
+    { "id": "oaa-citrate", "from": "oaa", "to": "citrate", "label": "Régénération de l'oxaloacétate (condensation)", "kind": "connection" }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "amino_acid_metabolism",
+  "version": "1.0.0",
+  "title": "Métabolisme des acides aminés",
+  "titleAr": "استقلاب الأحماض الأمينية",
+  "titleEn": "Amino acid metabolism",
+  "compartment": "Foie (périportail), mitochondrie et cytosol",
+  "summary": "Transamination puis désamination oxydative libèrent l'ammoniac, toxique, pris en charge par le cycle de l'urée. Les squelettes carbonés rejoignent le cycle de Krebs (voies glucoformatrices ou cétogènes).",
+  "nodes": [
+    { "id": "amino_acids", "label": "Acides aminés", "kind": "metabolite", "detail": "Apport alimentaire et protéolyse endogène." },
+    { "id": "glutamate", "label": "Glutamate", "kind": "metabolite", "detail": "Collecteur des groupements aminés." },
+    { "id": "alpha_kg", "label": "α-Cétoglutarate", "kind": "metabolite", "detail": "Accepteur du groupement aminé lors des transaminations (PLP)." },
+    { "id": "nh4", "label": "NH4+ (ammoniac)", "kind": "metabolite", "detail": "Neurotoxique à forte concentration ; pris en charge par le foie." },
+    { "id": "carbamoyl_p", "label": "Carbamoyl-phosphate", "kind": "metabolite" },
+    { "id": "citrulline", "label": "Citrulline", "kind": "metabolite" },
+    { "id": "argininosuccinate", "label": "Argininosuccinate", "kind": "metabolite" },
+    { "id": "arginine", "label": "Arginine", "kind": "metabolite" },
+    { "id": "ornithine", "label": "Ornithine", "kind": "metabolite" },
+    { "id": "urea", "label": "Urée", "kind": "product", "detail": "Excrétée par le rein ; chaque molécule élimine 2 azotes." },
+    { "id": "aspartate", "label": "Aspartate", "kind": "metabolite", "detail": "Apporte le second azote de l'urée." },
+    { "id": "fumarate", "label": "Fumarate", "kind": "metabolite" },
+    { "id": "oaa", "label": "Oxaloacétate", "kind": "metabolite" },
+    { "id": "pyruvate", "label": "Pyruvate", "kind": "metabolite" },
+    { "id": "acetylcoa", "label": "Acétyl-CoA", "kind": "metabolite", "detail": "Voie cétogène (leucine, lysine…)." },
+    { "id": "ketone_bodies", "label": "Corps cétoniques", "kind": "product", "detail": "Acétoacétate et β-hydroxybutyrate, formés dans le foie à partir de l'acétyl-CoA." },
+    { "id": "succinylcoa", "label": "Succinyl-CoA", "kind": "metabolite", "detail": "Point d'entrée des acides aminés glucoformateurs (valine, isoleucine, méthionine, thréonine)." },
+    { "id": "glucose", "label": "Glucose", "kind": "product", "detail": "Synthèse hépatique par néoglucogenèse à partir des squelettes carbonés." }
+  ],
+  "steps": [
+    {
+      "id": "transamination",
+      "from": "amino_acids",
+      "to": "glutamate",
+      "enzyme": "Aminotransférases (ALAT, ASAT)",
+      "cofactors": ["α-cétoglutarate → glutamate", "PLP (vitamine B6)"],
+      "detail": "Transfert réversible du groupement α-aminé ; l'alanine et l'aspartate sont les principaux donneurs."
+    },
+    {
+      "id": "gdh",
+      "from": "glutamate",
+      "to": "nh4",
+      "enzyme": "Glutamate déshydrogénase (GDH)",
+      "cofactors": ["NAD(P)+ → NAD(P)H + H+", "α-cétoglutarate libéré"],
+      "detail": "Désamination oxydative mitochondriale, étape clé de la libération de l'ammoniac.",
+      "regulators": [
+        { "target": "gdh", "kind": "activator", "label": "ADP, GDP" },
+        { "target": "gdh", "kind": "inhibitor", "label": "ATP, GTP" }
+      ]
+    },
+    {
+      "id": "cps1",
+      "from": "nh4",
+      "to": "carbamoyl_p",
+      "enzyme": "Carbamoyl-phosphate synthétase I (CPS-I)",
+      "cofactors": ["2 ATP", "HCO3−", "N-acétylglutamate (activateur)"],
+      "detail": "Étape limitante du cycle de l'urée, strictement mitochondriale.",
+      "regulators": [{ "target": "cps1", "kind": "activator", "label": "N-acétylglutamate" }]
+    },
+    {
+      "id": "otc",
+      "from": "carbamoyl_p",
+      "to": "citrulline",
+      "enzyme": "Ornithine transcarbamylase (OTC)",
+      "cofactors": ["+ Ornithine → Citrulline"],
+      "detail": "Déficit en OTC : cause fréquente d'hyperammoniémie héréditaire."
+    },
+    {
+      "id": "ass",
+      "from": "citrulline",
+      "to": "argininosuccinate",
+      "enzyme": "Argininosuccinate synthétase (ASS)",
+      "cofactors": ["ATP → AMP + PPi", "+ Aspartate (2e azote)"]
+    },
+    {
+      "id": "asl",
+      "from": "argininosuccinate",
+      "to": "arginine",
+      "enzyme": "Argininosuccinate lyase (ASL)",
+      "cofactors": ["Libère fumarate"]
+    },
+    {
+      "id": "arginase",
+      "from": "arginine",
+      "to": "ornithine",
+      "enzyme": "Arginase",
+      "cofactors": ["H2O → Urée"],
+      "detail": "Hydrolyse de l'arginine : libère l'urée et régénère l'ornithine."
+    },
+    {
+      "id": "ast",
+      "from": "oaa",
+      "to": "aspartate",
+      "enzyme": "Aspartate aminotransférase (ASAT)",
+      "cofactors": ["Glutamate → α-cétoglutarate", "PLP"],
+      "reversible": true
+    },
+    {
+      "id": "fumarase-krebs",
+      "from": "fumarate",
+      "to": "oaa",
+      "enzyme": "Fumarase + malate déshydrogénase (cycle de Krebs)",
+      "cofactors": ["H2O", "NAD+ → NADH"],
+      "reversible": true,
+      "detail": "Le fumarate issu de l'ASL rejoint le cycle de Krebs : lien entre cycle de l'urée et cycle de Krebs (bicyclette de Krebs)."
+    },
+    {
+      "id": "pdh-aa",
+      "from": "pyruvate",
+      "to": "acetylcoa",
+      "enzyme": "Pyruvate déshydrogénase (PDH)",
+      "cofactors": ["NAD+ + CoA-SH → NADH + CO2"],
+      "detail": "Squelettes carbonés glucoformateurs (alanine, cystéine, glycine, sérine, thréonine, tryptophane) → pyruvate → acétyl-CoA (oxydation) ou glucose (néoglucogenèse)."
+    }
+  ],
+  "links": [
+    { "id": "l-orn-cit", "from": "ornithine", "to": "citrulline", "label": "Cycle de l'urée (OTC)", "kind": "connection" },
+    { "id": "l-arg-urea", "from": "arginine", "to": "urea", "label": "Arginase", "kind": "connection" },
+    { "id": "l-alpha-glucose", "from": "alpha_kg", "to": "glucose", "label": "Gluconéogenèse (via OAA)", "kind": "connection" },
+    { "id": "l-succ-glucose", "from": "succinylcoa", "to": "glucose", "label": "Gluconéogenèse (via OAA)", "kind": "connection" },
+    { "id": "l-acetyl-krebs", "from": "acetylcoa", "to": "ketone_bodies", "label": "Voie cétogène (leucine, lysine)", "kind": "connection" }
+  ]
+}

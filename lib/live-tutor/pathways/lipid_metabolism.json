@@ -1,0 +1,114 @@
+{
+  "id": "lipid_metabolism",
+  "version": "1.0.0",
+  "title": "Métabolisme lipidique",
+  "titleAr": "استقلاب الليبيدات",
+  "titleEn": "Lipid metabolism",
+  "compartment": "Cytosol, mitochondrie et réticulum endoplasmique (foie, tissu adipeux)",
+  "summary": "Mobilisation des triglycérides (lipolyse), β-oxydation mitochondriale des acides gras en acétyl-CoA, cétogenèse hépatique et synthèse des acides gras (lipogenèse) à partir de l'acétyl-CoA et du malonyl-CoA.",
+  "nodes": [
+    { "id": "triglycerides", "label": "Triglycérides", "kind": "metabolite", "detail": "Réserve énergétique du tissu adipeux." },
+    { "id": "fatty_acids", "label": "Acides gras libres", "kind": "metabolite", "detail": "Transportés par l'albumine vers les tissus." },
+    { "id": "acylcoa", "label": "Acyl-CoA", "kind": "metabolite" },
+    { "id": "trans_enoyl", "label": "Trans-Δ2-énoyl-CoA", "kind": "metabolite" },
+    { "id": "hydroxyacyl", "label": "L-3-Hydroxyacyl-CoA", "kind": "metabolite" },
+    { "id": "ketoacyl", "label": "3-Cétoacyl-CoA", "kind": "metabolite" },
+    { "id": "acetylcoa", "label": "Acétyl-CoA", "kind": "product", "detail": "Produit de chaque tour de β-oxydation ; excédent → cétogenèse ou lipogenèse." },
+    { "id": "ketone_bodies", "label": "Corps cétoniques", "kind": "product", "detail": "Acétoacétate et β-hydroxybutyrate, exportés du foie vers les tissus extrahépatiques." },
+    { "id": "malonylcoa", "label": "Malonyl-CoA", "kind": "metabolite", "detail": "Inhibe la CPT-I et donc l'entrée des acides gras dans la mitochondrie." },
+    { "id": "palmitate", "label": "Palmitate (C16:0)", "kind": "product" }
+  ],
+  "steps": [
+    {
+      "id": "lipolysis",
+      "from": "triglycerides",
+      "to": "fatty_acids",
+      "enzyme": "ATGL, HSL, MGL (lipolyse)",
+      "cofactors": ["3 H2O → glycérol + 3 acides gras"],
+      "detail": "Mobilisation des réserves du tissu adipeux.",
+      "regulators": [
+        { "target": "lipolysis", "kind": "activator", "label": "Glucagon, adrénaline, cortisol" },
+        { "target": "lipolysis", "kind": "inhibitor", "label": "Insuline" }
+      ]
+    },
+    {
+      "id": "acs",
+      "from": "fatty_acids",
+      "to": "acylcoa",
+      "enzyme": "Acyl-CoA synthétase",
+      "cofactors": ["ATP → AMP + PPi", "CoA-SH"],
+      "detail": "Activation de l'acide gras ; consomme 2 liaisons riches en énergie."
+    },
+    {
+      "id": "cpt1",
+      "from": "acylcoa",
+      "to": "acylcoa",
+      "enzyme": "CPT-I / translocase / CPT-II (navette carnitine)",
+      "cofactors": ["Carnitine", "Entrée mitochondriale"],
+      "detail": "Étape limitante de la β-oxydation ; la CPT-I est inhibée par le malonyl-CoA.",
+      "regulators": [{ "target": "cpt1", "kind": "inhibitor", "label": "Malonyl-CoA" }]
+    },
+    {
+      "id": "acad",
+      "from": "acylcoa",
+      "to": "trans_enoyl",
+      "enzyme": "Acyl-CoA déshydrogénase",
+      "cofactors": ["FAD → FADH2"],
+      "detail": "Première des quatre réactions répétées à chaque tour de β-oxydation (chaque tour raccourcit la chaîne de 2 carbones)."
+    },
+    {
+      "id": "ech",
+      "from": "trans_enoyl",
+      "to": "hydroxyacyl",
+      "enzyme": "Énoyl-CoA hydratase",
+      "cofactors": ["H2O"]
+    },
+    {
+      "id": "hadh",
+      "from": "hydroxyacyl",
+      "to": "ketoacyl",
+      "enzyme": "3-Hydroxyacyl-CoA déshydrogénase",
+      "cofactors": ["NAD+ → NADH"],
+      "regulators": [{ "target": "hadh", "kind": "inhibitor", "label": "NADH (rétro-inhibition)" }]
+    },
+    {
+      "id": "thiolase",
+      "from": "ketoacyl",
+      "to": "acetylcoa",
+      "enzyme": "Thiolase (β-cétoacyl-CoA thiolase)",
+      "cofactors": ["CoA-SH"],
+      "detail": "Libère un acétyl-CoA et un acyl-CoA raccourci de 2 carbones, qui recommence le cycle."
+    },
+    {
+      "id": "ketogenesis",
+      "from": "acetylcoa",
+      "to": "ketone_bodies",
+      "enzyme": "HMG-CoA synthase mitochondriale + HMG-CoA lyase",
+      "cofactors": ["Acétoacétate → β-hydroxybutyrate (BDH1)"],
+      "detail": "Voie hépatique lorsque l'acétyl-CoA excède la capacité du cycle de Krebs (jeûne, diabète déséquilibré)."
+    },
+    {
+      "id": "acc",
+      "from": "acetylcoa",
+      "to": "malonylcoa",
+      "enzyme": "Acétyl-CoA carboxylase (ACC)",
+      "cofactors": ["ATP + HCO3− → ADP + Pi"],
+      "detail": "Étape limitante de la lipogenèse ; la biotine est un cofacteur essentiel.",
+      "regulators": [
+        { "target": "acc", "kind": "activator", "label": "Citrate, insuline" },
+        { "target": "acc", "kind": "inhibitor", "label": "Palmitoyl-CoA, glucagon" }
+      ]
+    },
+    {
+      "id": "fas",
+      "from": "malonylcoa",
+      "to": "palmitate",
+      "enzyme": "Acide gras synthase (FAS)",
+      "cofactors": ["7 malonyl-CoA + 1 acétyl-CoA", "14 NADPH + 14 H+ → 14 NADP+"],
+      "detail": "Synthèse cytoplasmique du palmitate (C16:0) ; nécessite un apport suffisant en NADPH (voie des pentoses)."
+    }
+  ],
+  "links": [
+    { "id": "l-malonyl-cpt1", "from": "malonylcoa", "to": "acylcoa", "label": "Inhibition de la CPT-I (β-oxydation bloquée)", "kind": "inhibition" }
+  ]
+}

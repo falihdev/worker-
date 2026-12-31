@@ -1,0 +1,143 @@
+{
+  "id": "gluconeogenesis",
+  "version": "1.0.0",
+  "title": "Néoglucogenèse",
+  "titleAr": "استحداث السكر",
+  "titleEn": "Gluconeogenesis",
+  "compartment": "Cytosol et mitochondrie (foie, cortex rénal)",
+  "summary": "Synthèse de glucose à partir de précurseurs non glucidiques (lactate, alanine, glycérol). Trois réactions irréversibles de la glycolyse sont contournées par quatre enzymes spécifiques : pyruvate carboxylase, PEPCK, fructose-1,6-bisphosphatase-1 et glucose-6-phosphatase.",
+  "nodes": [
+    { "id": "lactate", "label": "Lactate", "kind": "metabolite", "detail": "Cycle de Cori : produit par les globules rouges et le muscle, converti dans le foie." },
+    { "id": "alanine", "label": "Alanine", "kind": "metabolite", "detail": "Cycle de Cahill (glucose-alanine)." },
+    { "id": "glycerol", "label": "Glycérol", "kind": "metabolite", "detail": "Issu de la lipolyse des triglycérides." },
+    { "id": "pyruvate", "label": "Pyruvate", "kind": "metabolite" },
+    { "id": "oaa", "label": "Oxaloacétate", "kind": "metabolite" },
+    { "id": "pep", "label": "Phosphoénolpyruvate", "kind": "metabolite" },
+    { "id": "pg2", "label": "2-Phosphoglycérate", "kind": "metabolite" },
+    { "id": "pg3", "label": "3-Phosphoglycérate", "kind": "metabolite" },
+    { "id": "bpg13", "label": "1,3-Bisphosphoglycérate", "kind": "metabolite" },
+    { "id": "gap", "label": "Glycéraldéhyde-3-P", "kind": "metabolite" },
+    { "id": "dhap", "label": "Dihydroxyacétone-P", "kind": "metabolite" },
+    { "id": "f16bp", "label": "Fructose-1,6-bis-P", "kind": "metabolite" },
+    { "id": "f6p", "label": "Fructose-6-P", "kind": "metabolite" },
+    { "id": "g6p", "label": "Glucose-6-P", "kind": "metabolite" },
+    { "id": "glucose", "label": "Glucose", "kind": "product", "detail": "Libéré dans le sang par le foie (et le cortex rénal) pour maintenir la glycémie." }
+  ],
+  "steps": [
+    {
+      "id": "ldh-rev",
+      "from": "lactate",
+      "to": "pyruvate",
+      "enzyme": "Lactate déshydrogénase (LDH)",
+      "cofactors": ["NAD+ → NADH"],
+      "reversible": true
+    },
+    {
+      "id": "alt",
+      "from": "alanine",
+      "to": "pyruvate",
+      "enzyme": "Alanine aminotransférase (ALT)",
+      "cofactors": ["α-cétoglutarate → glutamate"],
+      "detail": "Transamination dépendante du phosphate de pyridoxal (vitamine B6)."
+    },
+    {
+      "id": "pc",
+      "from": "pyruvate",
+      "to": "oaa",
+      "enzyme": "Pyruvate carboxylase",
+      "cofactors": ["ATP + HCO3− → ADP + Pi"],
+      "detail": "Premier contournement : réaction mitochondriale irréversible.",
+      "regulators": [
+        { "target": "pc", "kind": "activator", "label": "Acétyl-CoA (activateur allostérique obligatoire)" }
+      ]
+    },
+    {
+      "id": "pepck",
+      "from": "oaa",
+      "to": "pep",
+      "enzyme": "PEP carboxykinase (PEPCK)",
+      "cofactors": ["GTP → GDP + CO2"],
+      "detail": "Deuxième contournement ; l'oxaloacétate est exporté sous forme de malate ou d'aspartate avant la réaction cytosolique."
+    },
+    {
+      "id": "eno-rev",
+      "from": "pep",
+      "to": "pg2",
+      "enzyme": "Énolase",
+      "cofactors": ["H2O"],
+      "reversible": true
+    },
+    {
+      "id": "pgm-rev",
+      "from": "pg2",
+      "to": "pg3",
+      "enzyme": "Phosphoglycérate mutase",
+      "cofactors": [],
+      "reversible": true
+    },
+    {
+      "id": "pgk-rev",
+      "from": "pg3",
+      "to": "bpg13",
+      "enzyme": "Phosphoglycérate kinase",
+      "cofactors": ["ATP → ADP"],
+      "reversible": true
+    },
+    {
+      "id": "gapdh-rev",
+      "from": "bpg13",
+      "to": "gap",
+      "enzyme": "Glycéraldéhyde-3-P déshydrogénase",
+      "cofactors": ["NADH + H+ → NAD+"],
+      "reversible": true
+    },
+    {
+      "id": "glycerol-kinase",
+      "from": "glycerol",
+      "to": "dhap",
+      "enzyme": "Glycérol kinase + glycérol-3-P déshydrogénase",
+      "cofactors": ["ATP → ADP", "NAD+ → NADH"],
+      "detail": "Le glycérol entre dans la néoglucogenèse au niveau des trioses phosphatés."
+    },
+    {
+      "id": "aldolase-rev",
+      "from": "gap",
+      "to": "f16bp",
+      "enzyme": "Aldolase",
+      "cofactors": ["+ DHAP"],
+      "reversible": true
+    },
+    {
+      "id": "fbpase1",
+      "from": "f16bp",
+      "to": "f6p",
+      "enzyme": "Fructose-1,6-bisphosphatase-1",
+      "cofactors": ["H2O → Pi"],
+      "detail": "Troisième contournement : hydrolyse irréversible du fructose-1,6-bisphosphate.",
+      "regulators": [
+        { "target": "fbpase1", "kind": "activator", "label": "Citrate" },
+        { "target": "fbpase1", "kind": "inhibitor", "label": "AMP, fructose-2,6-bisphosphate" }
+      ]
+    },
+    {
+      "id": "pgi-rev",
+      "from": "f6p",
+      "to": "g6p",
+      "enzyme": "Phosphoglucose isomérase",
+      "cofactors": [],
+      "reversible": true
+    },
+    {
+      "id": "g6pase",
+      "from": "g6p",
+      "to": "glucose",
+      "enzyme": "Glucose-6-phosphatase",
+      "cofactors": ["H2O → Pi"],
+      "detail": "Quatrième enzyme de contournement, exprimée dans le foie et le rein ; absente du muscle.",
+      "regulators": [{ "target": "g6pase", "kind": "inhibitor", "label": "G6P (rétro-inhibition)" }]
+    }
+  ],
+  "links": [
+    { "id": "l-dhap-aldolase", "from": "dhap", "to": "f16bp", "label": "Aldolase (avec GAP)", "kind": "connection" }
+  ]
+}
