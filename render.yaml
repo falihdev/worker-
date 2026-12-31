@@ -1,0 +1,32 @@
+# Blueprint Render — Medical AI Live Tutor Worker
+# Web service (et non « Background Worker ») car Vercel appelle /health et /wake en HTTPS.
+services:
+  - type: web
+    name: live-tutor-worker
+    runtime: docker
+    region: frankfurt
+    plan: 1c-2g
+    dockerfilePath: worker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 60
+    buildFilter:
+      paths:
+        - worker/**/*
+        - lib/live-tutor/**/*
+        - tsconfig.json
+        - .dockerignore
+        - render.yaml
+    envVars:
+      # Render injecte PORT=10000 ; le Dockerfile fixe WORKER_PORT=8787,
+      # et le code lit WORKER_PORT ?? PORT ?? "8787" -> aligner sur 10000.
+      - key: WORKER_PORT
+        value: "10000"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LIVE_TUTOR_WORKER_SECRET
+        sync: false
