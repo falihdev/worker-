@@ -21,6 +21,8 @@ RUN npm install --omit=dev --no-audit --no-fund \
 # Code partagé + worker. Le tsconfig racine fournit l'alias `@/*` → /app/*.
 COPY tsconfig.json ./tsconfig.json
 COPY lib/live-tutor ./lib/live-tutor
+# Helpers Gemini partagés (importés par lib/live-tutor/server/gemini.ts)
+COPY lib/gemini-files.ts ./lib/gemini-files.ts
 COPY worker ./worker
 
 # L'utilisateur non privilégié `node` (fourni par l'image) exécute le worker.
